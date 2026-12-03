@@ -55,6 +55,7 @@ defineProps({
       <path d="M8 19c-3 .9-3-1.5-4-2" />
     </template>
     <template v-else-if="name === 'upload'"><path d="M12 16V4M7 9l5-5 5 5M5 20h14" /></template>
+    <template v-else-if="name === 'pause'"><path d="M8 5v14M16 5v14" /></template>
     <template v-else-if="name === 'play'"><path d="m8 5 11 7-11 7Z" /></template>
     <template v-else-if="name === 'check'"><path d="m5 12 4 4L19 6" /></template>
     <template v-else-if="name === 'clock'">

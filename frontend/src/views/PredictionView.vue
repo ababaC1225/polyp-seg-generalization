@@ -2,6 +2,9 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
+import StudioVisual from '@/components/StudioVisual.vue'
+
+const replay = ref(0)
 
 const fileInput = ref(null)
 const selectedFile = ref(null)
@@ -42,7 +45,7 @@ function chooseFile() {
 }
 
 function setFile(file) {
-  if (!file) return
+  if (!file || isPredicting.value) return
   if (!['image/jpeg', 'image/png'].includes(file.type)) {
     error.value = '请选择 JPG、JPEG 或 PNG 图像。'
     return
@@ -125,7 +128,7 @@ onBeforeUnmount(() => previewUrl.value && URL.revokeObjectURL(previewUrl.value))
 
 <template>
   <div class="page-stack prediction-page">
-    <section class="prediction-callout">
+    <section class="prediction-callout motion-hero">
       <div>
         <h2>从一张图像，<br />看见<span class="heading-accent">更清晰的边界。</span></h2>
         <p>
@@ -134,9 +137,15 @@ onBeforeUnmount(() => previewUrl.value && URL.revokeObjectURL(previewUrl.value))
           />原图、掩膜与概率，尽在同一工作台。
         </p>
       </div>
-      <div class="studio-spec">
-        <AppIcon name="scan" :size="24" />
-        <div><strong>U-Net Baseline</strong><span>352 × 352 输入 · 原图尺寸输出</span></div>
+      <div class="hero-artwork">
+        <StudioVisual :replay="replay" />
+        <button class="replay-motion" @click="replay++">
+          <AppIcon name="refresh" :size="14" />重播动效
+        </button>
+      </div>
+      <div class="hero-bottom">
+        <span><AppIcon name="scan" :size="16" /> U-Net Baseline</span
+        ><span>352 × 352 输入 <span aria-hidden="true">/</span> 原图尺寸输出</span>
       </div>
     </section>
 
@@ -216,8 +225,9 @@ onBeforeUnmount(() => previewUrl.value && URL.revokeObjectURL(previewUrl.value))
           <p>支持 JPG、JPEG、PNG，单张最大 20 MB</p>
           <span class="upload-link">选择本地图片 <AppIcon name="arrow" :size="16" /></span>
         </button>
-        <div v-else class="image-preview">
+        <div v-else class="image-preview" :class="{ 'is-scanning': isPredicting }">
           <img :src="previewUrl" :alt="selectedFile.name" />
+          <span v-if="isPredicting" class="image-scan-line" aria-hidden="true"></span>
           <div>
             <AppIcon name="image" :size="22" /><span>{{ selectedFile.name }}</span
             ><small>{{ (selectedFile.size / 1024).toFixed(1) }} KB</small>
@@ -254,7 +264,11 @@ onBeforeUnmount(() => previewUrl.value && URL.revokeObjectURL(previewUrl.value))
         </div>
       </article>
 
-      <article class="panel result-panel">
+      <article
+        class="panel result-panel"
+        :class="{ 'has-result': result, 'is-processing': isPredicting }"
+        :aria-busy="isPredicting"
+      >
         <div class="panel-heading">
           <div>
             <h3>分割结果 <span class="panel-subtitle">Output</span></h3>
@@ -262,7 +276,13 @@ onBeforeUnmount(() => previewUrl.value && URL.revokeObjectURL(previewUrl.value))
           <span class="status-pill" :class="`is-${statusTone}`">{{ statusText }}</span>
         </div>
         <div v-if="isPredicting" class="result-loading">
-          <span class="loading-ring"></span><strong>模型正在识别图像</strong>
+          <div class="scan-preview" aria-hidden="true">
+            <img :src="previewUrl" alt="" /><span class="image-scan-line"></span>
+            <span class="scan-corners"></span>
+          </div>
+          <strong
+            >模型正在识别图像<span class="processing-dots"><i></i><i></i><i></i></span
+          ></strong>
           <p>首次识别需要加载模型，请稍候。</p>
         </div>
         <div v-else-if="result" class="prediction-result">
@@ -289,7 +309,9 @@ onBeforeUnmount(() => previewUrl.value && URL.revokeObjectURL(previewUrl.value))
               概率图
             </button>
           </div>
-          <img :src="resultImage" alt="息肉分割识别结果" />
+          <Transition name="result-reveal" mode="out-in">
+            <img :key="activeResult" :src="resultImage" alt="息肉分割识别结果" />
+          </Transition>
           <div class="result-metrics">
             <div>
               <span>检测区域占比</span
@@ -304,7 +326,7 @@ onBeforeUnmount(() => previewUrl.value && URL.revokeObjectURL(previewUrl.value))
           </div>
         </div>
         <div v-else class="result-empty">
-          <div class="viewfinder" aria-hidden="true">
+          <div class="viewfinder" :class="{ 'is-ready': selectedFile }" aria-hidden="true">
             <span></span><span></span><span></span><span></span>
             <AppIcon name="scan" :size="36" />
           </div>

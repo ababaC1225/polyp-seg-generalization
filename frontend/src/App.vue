@@ -1,10 +1,45 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 
 const route = useRoute()
 const mobileMenuOpen = ref(false)
+const themes = [
+  { id: 'iris', name: '鸢尾紫' },
+  { id: 'ocean', name: '深海青' },
+  { id: 'sunset', name: '日落橙' },
+]
+function savedPreference(key, fallback) {
+  try {
+    return localStorage.getItem(key) || fallback
+  } catch {
+    return fallback
+  }
+}
+const savedTheme = savedPreference('polyp-theme', 'iris')
+const theme = ref(themes.some((item) => item.id === savedTheme) ? savedTheme : 'iris')
+const motionEnabled = ref(savedPreference('polyp-motion', 'on') !== 'off')
+const pageVisible = ref(!document.hidden)
+function updateVisibility() {
+  pageVisible.value = !document.hidden
+}
+document.addEventListener('visibilitychange', updateVisibility)
+onBeforeUnmount(() => document.removeEventListener('visibilitychange', updateVisibility))
+watch(
+  [theme, motionEnabled],
+  ([color, motion]) => {
+    document.documentElement.dataset.theme = color
+    document.documentElement.dataset.motion = motion ? 'on' : 'off'
+    try {
+      localStorage.setItem('polyp-theme', color)
+      localStorage.setItem('polyp-motion', motion ? 'on' : 'off')
+    } catch {
+      /* Settings still work when browser storage is unavailable. */
+    }
+  },
+  { immediate: true },
+)
 
 const researchNavigation = [
   { name: 'dashboard', label: '项目概览', icon: 'grid', to: '/overview' },
@@ -31,7 +66,7 @@ function closeMenu() {
 </script>
 
 <template>
-  <div class="app-shell">
+  <div class="app-shell" :class="{ 'page-is-hidden': !pageVisible }">
     <div v-if="mobileMenuOpen" class="sidebar-backdrop" aria-hidden="true" @click="closeMenu"></div>
     <aside class="sidebar" :class="{ 'is-open': mobileMenuOpen }">
       <div class="brand">
@@ -104,7 +139,25 @@ function closeMenu() {
           </div>
         </div>
         <div class="topbar__actions">
-          <div class="model-chip"><span>MODEL</span><strong>U-Net · v1</strong></div>
+          <div class="appearance-controls">
+            <label class="theme-picker">
+              <span class="theme-swatch" aria-hidden="true"></span>
+              <select v-model="theme" aria-label="主题配色">
+                <option v-for="item in themes" :key="item.id" :value="item.id">
+                  {{ item.name }}
+                </option>
+              </select>
+            </label>
+            <button
+              class="motion-toggle"
+              :aria-label="motionEnabled ? '关闭动效' : '开启动效'"
+              :aria-pressed="motionEnabled"
+              @click="motionEnabled = !motionEnabled"
+            >
+              <AppIcon :name="motionEnabled ? 'activity' : 'pause'" :size="16" />
+              <span>动效{{ motionEnabled ? '已开' : '已关' }}</span>
+            </button>
+          </div>
           <RouterLink
             v-if="route.name !== 'prediction'"
             class="button button--primary topbar-predict"
@@ -112,7 +165,7 @@ function closeMenu() {
           >
             <AppIcon name="upload" :size="18" /> 上传图片识别
           </RouterLink>
-          <span class="workspace-label">科研工作台</span>
+
           <a
             class="icon-button"
             href="https://github.com/ababaC1225/polyp-seg-generalization"
@@ -125,7 +178,9 @@ function closeMenu() {
       </header>
       <div class="page-container">
         <RouterView v-slot="{ Component }">
-          <Transition name="page" mode="out-in"><component :is="Component" /></Transition>
+          <Transition name="page" mode="out-in"
+            ><component :is="Component" :key="route.path"
+          /></Transition>
         </RouterView>
       </div>
     </main>
