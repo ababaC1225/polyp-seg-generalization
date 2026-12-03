@@ -12,7 +12,6 @@ const groups = [
   <div class="page-stack">
     <section class="evaluation-hero">
       <div>
-        <span class="eyebrow"><span></span> VALIDATION RESULT</span>
         <h2>U-Net 正式基线</h2>
         <p>3 个随机种子 × 100 轮训练 · Kvasir-SEG 验证集</p>
       </div>
@@ -43,7 +42,6 @@ const groups = [
       <article class="panel group-panel">
         <div class="panel-heading">
           <div>
-            <span class="section-kicker">SIZE ANALYSIS</span>
             <h3>按息肉面积分组</h3>
           </div>
         </div>
@@ -64,7 +62,6 @@ const groups = [
       <article class="panel seed-panel">
         <div class="panel-heading">
           <div>
-            <span class="section-kicker">REPRODUCIBILITY</span>
             <h3>种子间稳定性</h3>
           </div>
         </div>
@@ -85,7 +82,6 @@ const groups = [
     <section class="panel external-panel">
       <div class="external-panel__icon"><AppIcon name="database" :size="24" /></div>
       <div>
-        <span class="section-kicker">EXTERNAL VALIDATION</span>
         <h3>CVC-ClinicDB 跨数据集测试</h3>
         <p>数据使用协议正在申请中。获取正式数据后，冻结协议将开放一次性外部评估。</p>
       </div>

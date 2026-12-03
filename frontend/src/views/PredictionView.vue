@@ -27,6 +27,7 @@ const statusText = computed(() => {
   if (result.value) return '识别完成'
   if (apiStatus.value === 'ready') return '模型已就绪'
   if (apiStatus.value === 'offline') return 'API 未启动'
+  if (apiStatus.value === 'missing') return '缺少模型权重'
   return '检查模型中'
 })
 
@@ -125,21 +126,26 @@ onBeforeUnmount(() => previewUrl.value && URL.revokeObjectURL(previewUrl.value))
 <template>
   <div class="page-stack prediction-page">
     <section class="prediction-callout">
-      <div class="prediction-callout__icon"><AppIcon name="upload" :size="34" /></div>
       <div>
-        <span>上传并识别</span>
-        <h2>选择一张结肠镜图像，立即生成息肉分割结果</h2>
-        <p>上传图片后点击“开始识别”，即可查看息肉区域与分割结果。</p>
+        <h2>从一张图像，<br />看见<span class="heading-accent">更清晰的边界。</span></h2>
+        <p>
+          上传结肠镜图像，让 U-Net 为你呈现息肉区域。<br
+            class="desktop-break"
+          />原图、掩膜与概率，尽在同一工作台。
+        </p>
       </div>
-      <span class="status-pill" :class="`is-${statusTone}`">{{ statusText }}</span>
+      <div class="studio-spec">
+        <AppIcon name="scan" :size="24" />
+        <div><strong>U-Net Baseline</strong><span>352 × 352 输入 · 原图尺寸输出</span></div>
+      </div>
     </section>
 
     <section class="prediction-steps">
-      <div :class="{ 'is-active': !result }">
+      <div :class="{ 'is-active': !selectedFile, 'is-complete': selectedFile }">
         <i>1</i><span><strong>上传图像</strong><small>JPG / PNG</small></span>
       </div>
       <b></b>
-      <div :class="{ 'is-active': isPredicting }">
+      <div :class="{ 'is-active': selectedFile && !result, 'is-complete': result }">
         <i>2</i><span><strong>模型推理</strong><small>U-Net Baseline</small></span>
       </div>
       <b></b>
@@ -152,8 +158,7 @@ onBeforeUnmount(() => previewUrl.value && URL.revokeObjectURL(previewUrl.value))
       <article class="panel upload-panel">
         <div class="panel-heading">
           <div>
-            <span class="section-kicker">INPUT IMAGE</span>
-            <h3>上传原始图像</h3>
+            <h3>原始图像 <span class="panel-subtitle">Input</span></h3>
           </div>
           <button v-if="selectedFile" class="text-button" :disabled="isPredicting" @click="reset">
             重新选择
@@ -177,10 +182,39 @@ onBeforeUnmount(() => previewUrl.value && URL.revokeObjectURL(previewUrl.value))
           @dragleave.prevent="isDragging = false"
           @drop.prevent="handleDrop"
         >
-          <span class="drop-zone__icon"><AppIcon name="upload" :size="38" /></span>
+          <span class="upload-art" aria-hidden="true">
+            <svg viewBox="0 0 120 104" fill="none">
+              <rect
+                x="22"
+                y="13"
+                width="66"
+                height="78"
+                rx="9"
+                transform="rotate(-12 22 13)"
+                fill="#eeebf8"
+                stroke="#d8d0ef"
+              />
+              <rect x="33" y="15" width="66" height="78" rx="9" fill="white" stroke="#c9bfdf" />
+              <rect x="44" y="27" width="44" height="38" rx="4" fill="#f1edf9" />
+              <path
+                d="m47 58 12-13 9 8 7-6 10 11"
+                stroke="#8a72b8"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle cx="76" cy="37" r="4" fill="#b8a5dc" />
+              <path
+                d="M45 76h30M45 82h20"
+                stroke="#d0c7df"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
           <strong>点击或拖拽图片到这里</strong>
           <p>支持 JPG、JPEG、PNG，单张最大 20 MB</p>
-          <span class="button button--primary">选择图片并上传</span>
+          <span class="upload-link">选择本地图片 <AppIcon name="arrow" :size="16" /></span>
         </button>
         <div v-else class="image-preview">
           <img :src="previewUrl" :alt="selectedFile.name" />
@@ -223,27 +257,32 @@ onBeforeUnmount(() => previewUrl.value && URL.revokeObjectURL(previewUrl.value))
       <article class="panel result-panel">
         <div class="panel-heading">
           <div>
-            <span class="section-kicker">SEGMENTATION OUTPUT</span>
-            <h3>模型识别结果</h3>
+            <h3>分割结果 <span class="panel-subtitle">Output</span></h3>
           </div>
           <span class="status-pill" :class="`is-${statusTone}`">{{ statusText }}</span>
         </div>
         <div v-if="isPredicting" class="result-loading">
           <span class="loading-ring"></span><strong>模型正在识别图像</strong>
-          <p>首次识别需要加载约 94 MB 的模型权重，请稍候。</p>
+          <p>首次识别需要加载模型，请稍候。</p>
         </div>
         <div v-else-if="result" class="prediction-result">
           <div class="result-tabs">
             <button
+              :aria-pressed="activeResult === 'overlay'"
               :class="{ active: activeResult === 'overlay' }"
               @click="activeResult = 'overlay'"
             >
               叠加图
             </button>
-            <button :class="{ active: activeResult === 'mask' }" @click="activeResult = 'mask'">
+            <button
+              :aria-pressed="activeResult === 'mask'"
+              :class="{ active: activeResult === 'mask' }"
+              @click="activeResult = 'mask'"
+            >
               二值掩膜
             </button>
             <button
+              :aria-pressed="activeResult === 'probability'"
               :class="{ active: activeResult === 'probability' }"
               @click="activeResult = 'probability'"
             >
@@ -265,9 +304,17 @@ onBeforeUnmount(() => previewUrl.value && URL.revokeObjectURL(previewUrl.value))
           </div>
         </div>
         <div v-else class="result-empty">
-          <div class="result-empty__visual"><span></span><AppIcon name="scan" :size="52" /></div>
-          <strong>等待上传图像</strong>
-          <p>选择图片并点击“开始识别”，这里将显示真实模型输出。</p>
+          <div class="viewfinder" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+            <AppIcon name="scan" :size="36" />
+          </div>
+          <strong>{{
+            selectedFile ? '图像已准备，等待识别' : '你的下一张图像，从这里看清'
+          }}</strong>
+          <p>识别完成后，在这里探索模型描绘的边界。</p>
+          <div class="output-legend">
+            <span>叠加图</span><span>二值掩膜</span><span>概率图</span>
+          </div>
         </div>
       </article>
     </section>

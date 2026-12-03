@@ -26,7 +26,6 @@ const datasets = [
   <div class="page-stack">
     <section class="summary-banner">
       <div>
-        <span class="section-kicker">DATA GOVERNANCE</span>
         <h2>数据集与冻结划分</h2>
         <p>公开数据只读保存；训练、验证和测试清单均通过哈希锁定，避免实验过程中的数据泄漏。</p>
       </div>
@@ -54,7 +53,6 @@ const datasets = [
     <section class="panel split-panel">
       <div class="panel-heading">
         <div>
-          <span class="section-kicker">FROZEN SPLIT</span>
           <h3>Kvasir-SEG 数据划分</h3>
         </div>
         <span class="file-chip">freeze.json</span>

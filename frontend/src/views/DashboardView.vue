@@ -39,7 +39,6 @@ const experiments = [
   <div class="dashboard-view page-stack">
     <section class="hero-panel">
       <div class="hero-panel__content">
-        <span class="eyebrow"><span></span> POLYP SEGMENTATION RESEARCH</span>
         <h2>跨数据集泛化实验<br /><em>清晰、可追溯、可复现</em></h2>
         <p>
           以 Kvasir-SEG 训练，使用独立数据集验证泛化能力。统一管理实验配置、模型评估与预测结果。
@@ -109,7 +108,6 @@ const experiments = [
       <article class="panel experiment-panel">
         <div class="panel-heading">
           <div>
-            <span class="section-kicker">EXPERIMENTS</span>
             <h3>最近实验</h3>
           </div>
           <RouterLink to="/training" class="text-link"
@@ -136,7 +134,6 @@ const experiments = [
       <article class="panel protocol-panel">
         <div class="panel-heading">
           <div>
-            <span class="section-kicker">PROTOCOL</span>
             <h3>数据协议</h3>
           </div>
           <span class="lock-badge">已冻结</span>

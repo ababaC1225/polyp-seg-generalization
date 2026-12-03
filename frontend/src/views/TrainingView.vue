@@ -49,7 +49,6 @@ function submitTraining() {
       <article class="panel config-panel">
         <div class="panel-heading">
           <div>
-            <span class="section-kicker">CONFIGURATION</span>
             <h3>新建训练任务</h3>
           </div>
         </div>
@@ -141,7 +140,6 @@ function submitTraining() {
         <section class="panel jobs-panel">
           <div class="panel-heading">
             <div>
-              <span class="section-kicker">QUEUE</span>
               <h3>训练任务</h3>
             </div>
             <button class="button button--soft button--small">

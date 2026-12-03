@@ -32,8 +32,6 @@ function closeMenu() {
 
 <template>
   <div class="app-shell">
-    <div class="app-ambient app-ambient--one" aria-hidden="true"></div>
-    <div class="app-ambient app-ambient--two" aria-hidden="true"></div>
     <div v-if="mobileMenuOpen" class="sidebar-backdrop" aria-hidden="true" @click="closeMenu"></div>
     <aside class="sidebar" :class="{ 'is-open': mobileMenuOpen }">
       <div class="brand">
@@ -48,8 +46,8 @@ function closeMenu() {
       </div>
       <div class="project-selector">
         <div class="project-selector__icon">PG</div>
-        <div><span>当前项目</span><strong>Generalization v1</strong></div>
-        <AppIcon name="chevron" :size="16" />
+        <div><span>当前项目</span><strong>Generalization</strong></div>
+        <span class="project-version">v1</span>
       </div>
       <nav class="main-nav" aria-label="主导航">
         <span class="nav-heading">首页</span>
@@ -81,8 +79,7 @@ function closeMenu() {
       </nav>
       <div class="sidebar-note">
         <div class="sidebar-note__top"><span class="live-dot"></span><span>研究环境</span></div>
-        <strong>本地运行 · GPU Ready</strong><small>仅用于科研，不用于临床诊断</small>
-        <div class="compute-meter"><span></span></div>
+        <strong>本地推理 · U-Net</strong><small>仅用于科研，不用于临床诊断</small>
       </div>
       <div class="sidebar-footer">
         <div class="avatar">R</div>
@@ -102,7 +99,6 @@ function closeMenu() {
             <AppIcon name="menu" :size="22" />
           </button>
           <div>
-            <span class="page-context">RESEARCH WORKSPACE / {{ pageTitle }}</span>
             <h1>{{ pageTitle }}</h1>
             <p>{{ pageDescription }}</p>
           </div>
@@ -116,7 +112,7 @@ function closeMenu() {
           >
             <AppIcon name="upload" :size="18" /> 上传图片识别
           </RouterLink>
-          <div class="system-status"><span class="status-dot"></span>系统正常</div>
+          <span class="workspace-label">科研工作台</span>
           <a
             class="icon-button"
             href="https://github.com/ababaC1225/polyp-seg-generalization"
