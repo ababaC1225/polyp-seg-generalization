@@ -50,7 +50,7 @@ const experiments = [
           <span><AppIcon name="database" :size="16" /> 1,000 samples</span>
         </div>
         <div class="hero-panel__actions">
-          <RouterLink class="button button--primary" to="/prediction"
+          <RouterLink class="button button--primary" :to="{ name: 'prediction' }"
             ><AppIcon name="upload" :size="17" /> 上传图片识别</RouterLink
           >
           <RouterLink class="button button--ghost" to="/training">新建训练任务</RouterLink>

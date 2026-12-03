@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 
 const fileInput = ref(null)
@@ -128,7 +129,7 @@ onBeforeUnmount(() => previewUrl.value && URL.revokeObjectURL(previewUrl.value))
       <div>
         <span>上传并识别</span>
         <h2>选择一张结肠镜图像，立即生成息肉分割结果</h2>
-        <p>支持点击选择和拖拽上传，模型会返回二值掩膜、概率图与叠加图。</p>
+        <p>上传图片后点击“开始识别”，即可查看息肉区域与分割结果。</p>
       </div>
       <span class="status-pill" :class="`is-${statusTone}`">{{ statusText }}</span>
     </section>
@@ -154,7 +155,9 @@ onBeforeUnmount(() => previewUrl.value && URL.revokeObjectURL(previewUrl.value))
             <span class="section-kicker">INPUT IMAGE</span>
             <h3>上传原始图像</h3>
           </div>
-          <button v-if="selectedFile" class="text-button" @click="reset">重新选择</button>
+          <button v-if="selectedFile" class="text-button" :disabled="isPredicting" @click="reset">
+            重新选择
+          </button>
         </div>
         <input
           ref="fileInput"
@@ -185,6 +188,35 @@ onBeforeUnmount(() => previewUrl.value && URL.revokeObjectURL(previewUrl.value))
             <AppIcon name="image" :size="22" /><span>{{ selectedFile.name }}</span
             ><small>{{ (selectedFile.size / 1024).toFixed(1) }} KB</small>
           </div>
+        </div>
+        <div class="prediction-actions">
+          <button
+            class="button button--primary predict-button"
+            :disabled="!selectedFile || isPredicting"
+            @click="runPrediction"
+          >
+            <AppIcon :name="isPredicting ? 'activity' : 'scan'" :size="22" />{{
+              isPredicting ? '正在识别…' : '开始识别图片'
+            }}
+          </button>
+          <details class="prediction-settings">
+            <summary>高级设置</summary>
+            <div class="prediction-settings__fields">
+              <p>推理模型：U-Net Baseline · Best</p>
+              <label for="prediction-threshold">
+                二值化阈值 <strong>{{ (threshold / 100).toFixed(2) }}</strong>
+              </label>
+              <input
+                id="prediction-threshold"
+                v-model="threshold"
+                type="range"
+                min="5"
+                max="95"
+                :disabled="isPredicting"
+              />
+              <p>调整后需重新识别，默认值为 0.50。</p>
+            </div>
+          </details>
         </div>
       </article>
 
@@ -240,35 +272,24 @@ onBeforeUnmount(() => previewUrl.value && URL.revokeObjectURL(previewUrl.value))
       </article>
     </section>
 
-    <section class="predict-controls panel">
-      <div>
-        <span>推理模型</span
-        ><select disabled>
-          <option>U-Net Baseline · Best</option>
-        </select>
-      </div>
-      <div>
-        <span>二值化阈值</span><strong>{{ (threshold / 100).toFixed(2) }}</strong
-        ><input v-model="threshold" type="range" min="5" max="95" />
-      </div>
-      <button
-        class="button button--primary predict-button"
-        :disabled="!selectedFile || isPredicting"
-        @click="runPrediction"
-      >
-        <AppIcon :name="isPredicting ? 'activity' : 'scan'" :size="22" />{{
-          isPredicting ? '正在识别…' : '开始识别图片'
-        }}
-      </button>
-    </section>
-    <p v-if="message" class="inline-message is-success">
+    <p v-if="message" class="inline-message is-success" role="status">
       <AppIcon name="check" :size="20" /> {{ message }}
     </p>
-    <p v-if="error" class="inline-message is-error">
+    <p v-if="error" class="inline-message is-error" role="alert">
       <AppIcon name="activity" :size="20" /> {{ error }}
     </p>
     <p class="clinical-note">
       本功能仅用于科研实验与算法验证，输出结果不可用于临床诊断或医疗决策。
     </p>
+    <details class="panel research-details">
+      <summary>了解模型与训练方法</summary>
+      <p>想了解模型如何训练、使用了哪些数据，或查看评估结果？可按需进入以下页面。</p>
+      <div class="research-links">
+        <RouterLink class="button button--ghost" to="/training">训练方法</RouterLink>
+        <RouterLink class="button button--ghost" to="/datasets">数据集与划分</RouterLink>
+        <RouterLink class="button button--ghost" to="/evaluation">模型评估</RouterLink>
+        <RouterLink class="button button--ghost" to="/overview">项目概览</RouterLink>
+      </div>
+    </details>
   </div>
 </template>

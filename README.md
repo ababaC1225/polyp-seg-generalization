@@ -6,7 +6,7 @@
 
 ## Web 前端
 
-`frontend/` 提供基于 Vue 3、Vue Router 和 Vite 的研究平台界面，包含项目概览、数据管理、模型训练、模型评估和单图预测页面。`api/` 提供 FastAPI 推理服务；单图预测页可上传 JPG/PNG，并使用本地正式基线权重返回二值掩膜、概率图和叠加图。
+`frontend/` 提供基于 Vue 3、Vue Router 和 Vite 的研究平台界面，首页直接提供息肉识别，项目概览、训练方法、数据管理和模型评估可从“研究与方法”展开查看。`api/` 提供 FastAPI 推理服务；首页可上传 JPG/PNG，并使用本地正式基线权重返回二值掩膜、概率图和叠加图。
 
 ```bash
 # 首次使用安装 Web API 依赖
@@ -22,7 +22,7 @@ npm install
 npm run dev
 ```
 
-访问固定地址 `http://localhost:5274/`，进入“单图预测”即可上传识别。前端启用了严格端口检查，不会在端口冲突时自动跳号。可通过 `POLYP_DEVICE=cpu` 切换到 CPU，或用 `POLYP_CHECKPOINT=/path/to/best.pt` 指定权重。生产构建使用 `npm run build`，生成文件位于 `frontend/dist/`；本地预览固定使用 `5275` 端口。
+访问固定地址 `http://localhost:5274/`，即可在首页上传识别。前端启用了严格端口检查，不会在端口冲突时自动跳号。可通过 `POLYP_DEVICE=cpu` 切换到 CPU，或用 `POLYP_CHECKPOINT=/path/to/best.pt` 指定权重。生产构建使用 `npm run build`，生成文件位于 `frontend/dist/`；本地预览固定使用 `5275` 端口。
 
 ## 复用现有环境
 
@@ -72,7 +72,9 @@ CUDA_VISIBLE_DEVICES='' "$PYTHON" tests/check_resume_cli.py
 
 ## 版本管理
 
-仅初始化本地 Git。原始数据、所有 results（包括含数据的叠加图）、权重、缓存、环境、密钥、本地路径配置及 private/ 均已忽略。不得使用 `git add -f` 提交这些文件。`data/splits/` 仅含公开样本文件名和项目相对路径，不含个人身份信息。忽略规则不能识别任意文件中的个人信息，提交前仍须检查内容；环境文档不保存用户名、进程命令、环境变量或账户凭据。
+代码仓库：[ababaC1225/polyp-seg-generalization](https://github.com/ababaC1225/polyp-seg-generalization)。原始数据、所有 results（包括含数据的叠加图）、权重、缓存、环境、密钥、本地路径配置及 private/ 均已忽略。不得使用 `git add -f` 提交这些文件。`data/splits/` 仅含公开样本文件名和项目相对路径，不含个人身份信息。忽略规则不能识别任意文件中的个人信息，提交前仍须检查内容；环境文档不保存用户名、进程命令、环境变量或账户凭据。
+
+在新机器上克隆仓库后，需要另外准备 Python 环境和模型权重；`.local/python` 是本机配置，不会随仓库提供。可直接用已安装依赖的 Python 启动 API，并通过 `POLYP_CHECKPOINT=/path/to/best.pt` 指向权重。前端需要 Node.js `^22.18.0 || >=24.12.0`，在 `frontend/` 中执行 `npm install` 后启动。仅克隆代码不能直接完成模型推理。
 
 引用：Jha et al., *Kvasir-SEG: A Segmented Polyp Dataset*, MMM 2020, 451–462, DOI 10.1007/978-3-030-37734-2_37；Bernal et al., *WM-DOVA maps for accurate polyp highlighting in colonoscopy: Validation vs. saliency maps from physicians*, CMIG 43 (2015), 99–111。
 

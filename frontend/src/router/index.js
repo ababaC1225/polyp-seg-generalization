@@ -3,6 +3,12 @@ import { createRouter, createWebHistory } from 'vue-router'
 const routes = [
   {
     path: '/',
+    name: 'prediction',
+    component: () => import('@/views/PredictionView.vue'),
+    meta: { title: '息肉识别', description: '上传结肠镜图像，查看息肉分割结果' },
+  },
+  {
+    path: '/overview',
     name: 'dashboard',
     component: () => import('@/views/DashboardView.vue'),
     meta: { title: '项目概览', description: '掌握实验进展、模型性能与数据状态' },
@@ -27,9 +33,7 @@ const routes = [
   },
   {
     path: '/prediction',
-    name: 'prediction',
-    component: () => import('@/views/PredictionView.vue'),
-    meta: { title: '单图预测', description: '上传结肠镜图像并生成分割结果' },
+    redirect: { name: 'prediction' },
   },
   {
     path: '/:pathMatch(.*)*',
